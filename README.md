@@ -2,34 +2,95 @@
 
 **Type-check your environment before your users do.**
 
-EnvDoctor is a local-first developer utility that verifies whether your application's configuration is complete, valid, safe, and consistent before it reaches runtime. It discovers which configuration variables your code actually reads, lets you define types and rules in a contract, and then checks every environment — local, CI, staging, production — for drift.
+EnvDoctor is an open-source, local-first CLI that discovers the environment variables your code uses, validates their values, detects configuration drift, and warns when sensitive configuration could be exposed to clients or logs.
 
----
-
-## The Problem
-
-Configuration failures are expensive because they're invisible until the app starts, a specific code path executes, or a deployment behaves differently from a developer's machine. A typical failure looks like:
-
+```bash
+git clone https://github.com/sif20023/EnvDoctor.git
+cd EnvDoctor
+npm install
+npm run build
+node dist/cli.js init
+node dist/cli.js check
 ```
-Application failed to start.
-Error: undefined is not a valid URL
-```
-
-The developer then searches through configuration files, source code, deployment settings, and CI logs to determine whether the problem is a missing variable, an incorrect variable name, an empty value, a type conversion issue, or an environment-specific mismatch.
-
-EnvDoctor replaces this investigation with a preflight report:
 
 ```
 ✖ ENV001  DATABASE_URL is required but missing
   Used by: src/db/client.ts:12
-  Declared in: .env.example:4
-  Severity: blocker
-  Suggested fix: add DATABASE_URL to the current environment
+  Fix: add DATABASE_URL to your environment
 
-⚠ ENV003  ENABLE_CACHE is declared as a Boolean but currently has the string value "false"
-  Risk: this may be interpreted as truthy by your runtime
-  Suggested fix: normalize the value with env.boolean("ENABLE_CACHE")
+✖ ENV003  PORT expected integer, got "not-a-number"
+  Fix: set PORT to a valid number
 ```
+
+No account required. Runs locally by default. Repository contents and environment values stay on your machine during normal checks.
+
+[Get Started](#installation) · [Documentation](https://envdoctor.pages.dev/docs) · [GitHub](https://github.com/sif20023/EnvDoctor)
+
+---
+
+## Installation
+
+### Install from source
+
+```bash
+git clone https://github.com/sif20023/EnvDoctor.git
+cd EnvDoctor
+npm install
+npm run build
+```
+
+For development, link the CLI globally so `envdoctor` commands work anywhere:
+
+```bash
+npm link
+```
+
+Then use the commands directly:
+
+```bash
+envdoctor init
+envdoctor check
+envdoctor serve
+```
+
+Alternatively, run from the project directory without linking:
+
+```bash
+node dist/cli.js init
+node dist/cli.js check
+```
+
+### Once published to npm
+
+```bash
+# Run without installing
+npx envdoctor check
+
+# Install globally
+npm install -g envdoctor
+
+# Install as a dev dependency
+npm install -D envdoctor
+```
+
+---
+
+## Quick Start
+
+```bash
+# Step 1: Generate a contract from your codebase
+node dist/cli.js init
+
+# Step 2: Validate your current environment
+node dist/cli.js check
+
+# Step 3: Launch the local web dashboard
+node dist/cli.js serve
+```
+
+If you ran `npm link` during installation, replace `node dist/cli.js` with `envdoctor`.
+
+The `init` command scans your source code, discovers which environment variables you use, infers their types from `.env.example` values, and writes an `envdoctor.yml` contract. Review it, commit it, and your team shares the same source of truth.
 
 ---
 
@@ -43,64 +104,11 @@ EnvDoctor replaces this investigation with a preflight report:
 
 - **Actionable Fixes** — Every diagnostic includes the file and line where the variable is used, why it failed, and a concrete suggestion to fix it.
 
-- **Secret Safety** — Never prints environment values in full. Masks credentials in all output — terminal, JSON, CI logs, and web dashboard. Local-first by default: nothing leaves your machine.
+- **Secret Safety** — Sensitive values are redacted in all output. Ordinary non-secret values may be shown or safely summarized for diagnostics. No repository contents or environment values are uploaded during the default local workflow.
 
-- **CI Ready** — `--ci` flag for stable exit codes. JSON and compact output formats for integrations. Works in GitHub Actions, GitLab CI, and any CI that supports exit codes.
+- **CI Ready** — `--ci` flag for stable exit codes. JSON and compact output formats for integrations. Works with any CI system that supports exit codes.
 
-- **Web Dashboard** — Full SPA with a backend API. Load any project, run checks from the browser, edit contracts, and get detailed explanations for every finding.
-
-- **10 Built-in Rules** — Covering missing variables, type validation, range checks, naming drift, secret exposure, incomplete examples, and cross-file inconsistencies. All rules are configurable.
-
----
-
-## Installation
-
-### Run without installing
-
-```bash
-npx envdoctor check
-```
-
-### Install globally
-
-```bash
-npm install -g envdoctor
-```
-
-### Install as a dev dependency
-
-```bash
-npm install -D envdoctor
-```
-
-Then add scripts to your `package.json`:
-
-```json
-{
-  "scripts": {
-    "env:check": "envdoctor check",
-    "env:init": "envdoctor init",
-    "env:serve": "envdoctor serve"
-  }
-}
-```
-
----
-
-## Quick Start
-
-```bash
-# Step 1: Generate a contract from your codebase
-npx envdoctor init
-
-# Step 2: Validate your current environment
-npx envdoctor check
-
-# Step 3: Launch the web dashboard
-npx envdoctor serve
-```
-
-The `init` command scans your source code, discovers which environment variables you use, infers their types from `.env.example` values, and writes an `envdoctor.yml` contract. Review it, commit it, and your team shares the same source of truth.
+- **Optional Local Dashboard** — Run the dashboard locally with `envdoctor serve`; project files and environment values stay on your machine.
 
 ---
 
@@ -122,20 +130,6 @@ npx envdoctor init [root]
 5. Flags variables with secret-like names (`*_SECRET`, `*_KEY`, `*_TOKEN`)
 6. Writes `envdoctor.yml` with all discovered variables
 
-**Example output:**
-```
-Discovered 5 environment variables from source code.
-
-5 high-confidence variables:
-  + PORT (required)
-  + DATABASE_URL (required)
-  + API_KEY (required, secret)
-  + ENABLE_CACHE (required)
-  + NODE_ENV (required)
-
-Contract written to ./envdoctor.yml
-```
-
 ### `envdoctor check`
 
 Validates the current environment against the contract.
@@ -144,108 +138,111 @@ Validates the current environment against the contract.
 npx envdoctor check [root] [options]
 ```
 
-**Options:**
-
 | Flag | Description |
 |------|-------------|
 | `--ci` | CI mode: compact output, stable exit codes |
-| `--format json` | Machine-readable JSON output |
-| `--format compact` | Single-line summary format |
+| `--format json` or `--format=json` | Machine-readable JSON output |
+| `--format compact` or `--format=compact` | Single-line summary format |
 | `--no-color` | Disable colored output |
 
-**Example output:**
-```
-  ╭──────────────────────────────────────────────────────────────╮
-  │  EnvDoctor  v0.1.0                                        │
-  │  project: express                                             │
-  │  env: local                                                    │
-  ╰──────────────────────────────────────────────────────────────╯
+### `envdoctor explain <rule-id>`
 
-  ✖ 2 blockers  ·  ⚠ 1 warning
-
-  BLOCKERS
-
-  ✖  ENV001  NODE_ENV is required but missing
-       → add NODE_ENV to your .env file or environment
-
-  ✖  ENV003  PORT: expected integer, got "no********er"
-       → ensure PORT is a valid integer
-
-  WARNINGS
-
-  ⚠  CFG001  PORT differs between .env and .env.example
-     → ensure PORT has consistent values or use a placeholder in .env.example
-
-  ────────────────────────────────────────────────────────────────
-  Exit code: 1  ·  2 blockers found
-```
-
-### `envdoctor explain <rule>`
-
-Shows a detailed explanation of a specific diagnostic rule.
+Shows a detailed explanation of a specific diagnostic rule, including all findings that match it, where the variable is used, the contract definition, and how to fix it.
 
 ```bash
-npx envdoctor explain ENV003
-```
-
-**Example output:**
-```
-  ✖  ENV003  BLOCKER
-
-  PORT: expected integer, got "no********er"
-
-  Variable
-    PORT
-
-  Location
-    src/server.ts:5
-
-  Current value
-    no********er
-
-  Example value
-    3000
-
-  How to fix
-    ensure PORT is a valid integer
+node dist/cli.js explain ENV003
 ```
 
 ### `envdoctor serve`
 
-Launches the full web app with a backend API.
+Launches the local web dashboard with a backend API.
 
 ```bash
-npx envdoctor serve [-p port]
+node dist/cli.js serve [-p port]
 ```
 
-Opens three endpoints:
 - `http://localhost:3777` — Dashboard
 - `http://localhost:3777/docs` — Documentation
 - `http://localhost:3777/api/project` — API
-
-### `envdoctor web`
-
-Launches the static web dashboard (no API, reads from a pre-generated JSON).
-
-```bash
-npx envdoctor web [-p port]
-```
 
 ### `envdoctor docs`
 
 Opens the documentation in your browser.
 
 ```bash
-npx envdoctor docs
+node dist/cli.js docs
 ```
+
+---
+
+## Rules
+
+Every diagnostic has a stable identifier, severity, explanation, and remediation.
+
+| Rule | Category | Description | Severity |
+|------|----------|-------------|----------|
+| `ENV001` | Requiredness | Required variable is missing from the environment | Blocker |
+| `ENV002` | Unused | Declared in contract but never referenced in source code | Warning |
+| `ENV003` | Type | Value cannot be parsed as the declared type | Blocker |
+| `ENV004` | Range | Value outside min/max, not in allowed enum, or fails pattern | Blocker |
+| `ENV005` | Undeclared | Used in code but missing from the contract | Warning |
+| `ENV006` | Example | Variable missing from .env.example | Warning |
+| `ENV007` | Spelling | Possible misspelling relative to another declaration | Warning |
+| `ENV008` | Empty | Required variable exists but has empty value | Blocker |
+| `ENV009` | Exposure | Public variable appears to contain a credential | Blocker |
+| `CFG001` | Consistency | Variable has incompatible declarations or conflicting configuration across files | Warning |
+
+---
+
+## Severity and Policy
+
+Every rule has a default severity. You can override severity per-rule in the contract:
+
+```yaml
+policy:
+  fail_on: blocker    # or "warning" to fail on warnings too
+  overrides:
+    ENV002: ignore    # suppress unused variable warnings
+    ENV007: warning   # keep spelling as warning, not blocker
+```
+
+| Level | Effect |
+|-------|--------|
+| **blocker** | Fails the check (exit code 1) |
+| **warning** | Reported but does not fail by default |
+| **info** | Informational only |
+
+---
+
+## CI Integration
+
+EnvDoctor works with any CI system that supports exit codes.
+
+### GitHub Actions
+
+```yaml
+- name: Check environment contract
+  run: npx envdoctor check --ci
+  env:
+    DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    API_KEY: ${{ secrets.API_KEY }}
+    NODE_ENV: production
+```
+
+### Exit codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | All checks passed |
+| `1` | Blockers found (or warnings if configured) |
+
+In `--ci` mode, EnvDoctor produces compact, stable output. Sensitive values are redacted from diagnostics and logs.
 
 ---
 
 ## Environment Contract
 
-The contract (`envdoctor.yml`) is a versioned file that describes the configuration your application expects. It should be readable by humans and straightforward for tools to consume.
-
-### Full example
+The contract (`envdoctor.yml`) describes the configuration your application expects.
 
 ```yaml
 version: 1
@@ -274,22 +271,11 @@ variables:
     required: false
     default: false
 
-  NEXT_PUBLIC_API_URL:
-    type: url
-    required: true
-    public: true
-
   API_KEY:
     type: string
     required: true
     secret: true
     minLength: 20
-
-  LOG_LEVEL:
-    type: enum
-    required: false
-    default: info
-    values: [debug, info, warn, error]
 ```
 
 ### Supported types
@@ -309,7 +295,7 @@ variables:
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `type` | string | Data type (see above) |
+| `type` | string | Data type |
 | `required` | boolean | Whether the variable must be set |
 | `secret` | boolean | Mark as sensitive (redacted in output) |
 | `public` | boolean | Mark as client-facing (warns if secret-like) |
@@ -320,213 +306,60 @@ variables:
 | `max` | number | Maximum value |
 | `pattern` | string | Regex pattern to match |
 | `minLength` | number | Minimum string length |
-| `description` | string | Human-readable description |
 
 ---
 
-## Rules
+## Security Model
 
-Every diagnostic has a stable identifier, severity, explanation, and remediation. The same rule works in the terminal, CI logs, pull requests, and the web dashboard.
+EnvDoctor is designed around the assumption that it will encounter secrets.
 
-| Rule | Category | Description | Default Severity |
-|------|----------|-------------|-----------------|
-| `ENV001` | Requiredness | Required variable is missing from the environment | Blocker |
-| `ENV002` | Unused | Declared in contract but never referenced in source code | Warning |
-| `ENV003` | Type | Value cannot be parsed as the declared type | Blocker |
-| `ENV004` | Range | Value outside min/max, not in allowed enum, or fails pattern | Blocker |
-| `ENV005` | Undeclared | Used in code but missing from the contract | Warning |
-| `ENV006` | Example | Variable missing from .env.example | Warning |
-| `ENV007` | Spelling | Possible misspelling relative to another declaration | Warning |
-| `ENV008` | Empty | Required variable exists but has empty value | Blocker |
-| `ENV009` | Exposure | Public variable appears to contain a credential | Blocker |
-| `CFG001` | Consistency | Same variable has different values in .env vs .env.example | Warning |
+- **Sensitive values are redacted** — Output masks credentials (`sk-***ef`). Ordinary non-secret values may be shown for diagnostics.
+- **Local-first** — EnvDoctor runs locally by default. Repository contents and environment values are not uploaded to a hosted service.
+- **No telemetry** — Telemetry is opt-in only. Off by default.
+- **CI-friendly** — Sensitive values are redacted from diagnostics and logs.
 
 ---
 
-## Severity and Policy
+## Architecture
 
-Every rule has a default severity. You can override severity per-rule in the contract:
-
-```yaml
-policy:
-  fail_on: blocker    # or "warning" to fail on warnings too
-  overrides:
-    SEC001: warning   # downgrade secret detection to warning
-    ENV002: ignore    # suppress unused variable warnings
+```
+CLI (commander.js)
+  → Discovery (source scanning, project detection)
+  → Parsers (.env, YAML contracts)
+  → Rules engine (built-in diagnostic rules)
+  → Reporters (terminal, JSON, compact)
+  → Server (Express API + local dashboard)
 ```
 
-| Level | Effect |
-|-------|--------|
-| **blocker** | Fails the check (exit code 1) |
-| **warning** | Reported but does not fail by default |
-| **info** | Informational only |
+The scanner uses static source analysis with regex-based extraction for `process.env.X` and `import.meta.env.X` patterns. It falls back to heuristic matching for unsupported syntax and labels uncertain findings accordingly.
 
-Setting `fail_on: warning` means any warning will cause exit code 1 in CI. Use this for strict enforcement.
+The web dashboard runs entirely on `localhost`. The Cloudflare Pages deployment hosts the static landing page and documentation only — no secrets are processed by the hosted version.
 
 ---
 
-## CI Integration
-
-### GitHub Actions
-
-```yaml
-- name: Check environment contract
-  run: npx envdoctor check --ci
-  env:
-    DATABASE_URL: ${{ secrets.DATABASE_URL }}
-    API_KEY: ${{ secrets.API_KEY }}
-    NODE_ENV: production
-```
-
-### GitLab CI
-
-```yaml
-env-check:
-  script:
-    - npx envdoctor check --ci
-```
-
-### Exit codes
-
-| Code | Meaning |
-|------|---------|
-| `0` | All checks passed |
-| `1` | Blockers found (or warnings if configured) |
-
-In `--ci` mode, EnvDoctor produces compact, stable output and never prints secret values.
-
----
-
-## Web Dashboard
-
-The web dashboard is a full SPA with a backend API that makes every command work from the browser.
-
-### Starting the server
+## Development
 
 ```bash
-npx envdoctor serve
+git clone https://github.com/sif20023/EnvDoctor.git
+cd EnvDoctor
+npm install
+npm run build
+npm run lint
 ```
 
-### Dashboard features
+Before opening a pull request, please:
 
-- **Project loader** — Enter any project path to load it
-- **Run Check** — Execute validation from the browser, see live results
-- **Generate Contract** — Create `envdoctor.yml` from source code
-- **Variables tab** — Table view of all discovered variables with status dots
-- **Contract tab** — Editor to view and edit the YAML, save changes
-- **Explain tab** — Click any diagnostic to get a detailed explanation with fix
+1. Add or update tests for changed validation behavior
+2. For changed rules, include a valid case, an invalid case, and tests for redaction or severity behavior
+3. Run `npm run build` and `npm run lint` to verify
 
-### API endpoints
+### Adding a rule
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/project` | Detect project, scan vars, return full status |
-| `POST` | `/api/project` | Set active project directory |
-| `POST` | `/api/init` | Generate contract from source code |
-| `POST` | `/api/check` | Run full validation, return diagnostics |
-| `POST` | `/api/explain` | Explain a specific rule with context |
-| `GET` | `/api/contract` | Read raw contract YAML |
-| `PUT` | `/api/contract` | Save contract edits |
-| `GET` | `/api/variables` | List all vars with contract/env/example status |
-| `GET` | `/api/scan` | Browse filesystem for project picker |
-
----
-
-## Secret Redaction
-
-EnvDoctor is designed around the assumption that it will encounter secrets. It follows these safety principles:
-
-- **Never prints values** — All output masks sensitive data (`sk-***ef`)
-- **Local-first** — Nothing leaves your machine during a normal scan
-- **No telemetry** — Telemetry is opt-in only. Off by default
-- **No raw cache** — Cached data uses fingerprints, not values
-- **CI safe** — Secrets are masked in CI logs automatically
-
----
-
-## Monorepo Support
-
-For monorepos, create a separate contract per service:
-
-```
-packages/
-  web/
-    envdoctor.yml
-    src/
-  api/
-    envdoctor.yml
-    src/
-  shared/
-    envdoctor.yml
-    src/
-```
-
-Run checks per service:
-
-```bash
-npx envdoctor check packages/web
-npx envdoctor check packages/api
-```
-
----
-
-## Project Structure
-
-```
-EnvDoctor/
-├── src/
-│   ├── cli.ts                  # CLI entry point
-│   ├── model/index.ts          # Core types (Contract, Diagnostic, etc.)
-│   ├── discovery/index.ts      # Source code scanning, project detection
-│   ├── parsers/
-│   │   ├── dotenv.ts           # .env file parsing
-│   │   └── contract.ts         # YAML contract loading/writing
-│   ├── rules/index.ts          # Validation engine (12 rules)
-│   ├── reporters/
-│   │   ├── terminal.ts         # Colored terminal output
-│   │   └── json.ts             # Structured JSON output
-│   ├── commands/
-│   │   ├── init.ts             # Generate contract from codebase
-│   │   ├── check.ts            # Validate environment
-│   │   ├── explain.ts          # Explain a finding
-│   │   ├── web.ts              # Static dashboard server
-│   │   └── docs.ts             # Documentation server
-│   ├── server/
-│   │   ├── index.ts            # Express server
-│   │   └── api.ts              # API routes
-│   └── web/
-│       ├── dashboard.html      # Dashboard SPA
-│       └── docs.html           # Documentation site
-├── public/                     # Cloudflare Pages deployment
-│   ├── index.html              # Landing page
-│   ├── dashboard.html
-│   └── docs.html
-├── package.json
-├── tsconfig.json
-└── wrangler.toml
-```
-
----
-
-## Tech Stack
-
-- **Runtime** — Node.js (TypeScript)
-- **CLI** — Commander.js
-- **Parsing** — dotenv, js-yaml, fast-glob, regex-based AST extraction
-- **Server** — Express.js
-- **Frontend** — Vanilla JS SPA, Inter + JetBrains Mono fonts
-- **Styling** — Custom CSS with CSS variables, dark mode
-- **Deployment** — Cloudflare Pages
-
----
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run `npm run build` and `npm run lint`
-5. Submit a pull request
+1. Add the rule definition and stable diagnostic code in `src/rules/index.ts`
+2. Add fixtures for passing and failing values
+3. Verify that sensitive values never appear in terminal, JSON, or CI output
+4. Update the rules table in this README and in `src/web/docs.html`
+5. Run the full build and lint commands
 
 ---
 
