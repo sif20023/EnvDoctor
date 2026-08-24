@@ -1,0 +1,381 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnvDoctor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#09090b;--card:#18181b;--card2:#1f1f23;--border:#27272a;--text:#fafafa;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;--green2:#166534;--red:#ef4444;--red2:#991b1b;--yellow:#eab308;--yellow2:#854d0e;--blue:#3b82f6;--cyan:#06b6d4;--r:12px;--rs:8px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:32px 24px}
+.loading{text-align:center;padding:80px 0;color:var(--dim)}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;background:linear-gradient(135deg,var(--green),#16a34a);border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px;box-shadow:0 0 24px rgba(34,197,94,.2)}
+.header h1{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.header h1 b{color:var(--green)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);transition:.15s}
+.btn:hover{border-color:var(--dim);background:var(--card2)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:#16a34a}
+.btn.danger{border-color:var(--red2);color:var(--red)}
+.btn.danger:hover{background:rgba(239,68,68,.1)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.project-bar{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.project-bar input{flex:1;background:transparent;border:1px solid var(--border);border-radius:var(--rs);padding:8px 12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none}
+.project-bar input:focus{border-color:var(--green)}
+.project-bar input::placeholder{color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:16px;text-align:center;transition:.2s}
+.sc:hover{border-color:var(--dim)}
+.sv{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.sv.g{color:var(--green)}.sv.r{color:var(--red)}.sv.y{color:var(--yellow)}.sv.b{color:var(--blue)}
+.sl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-top:2px}
+.banner{border-radius:var(--r);padding:18px 22px;margin-bottom:24px;display:flex;align-items:center;gap:14px;border:1px solid var(--border)}
+.banner.ok{background:rgba(34,197,94,.06);border-color:var(--green2)}
+.banner.err{background:rgba(239,68,68,.06);border-color:var(--red2)}
+.banner.wrn{background:rgba(234,179,8,.06);border-color:var(--yellow2)}
+.bicon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.banner.ok .bicon{background:var(--green2)}
+.banner.err .bicon{background:var(--red2)}
+.banner.wrn .bicon{background:var(--yellow2)}
+.btext h2{font-size:16px;font-weight:700}
+.btext p{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.sec{margin-bottom:24px}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;font-variant-numeric:tabular-nums}
+.br{background:var(--red2);color:var(--red)}.by{background:var(--yellow2);color:var(--yellow)}.bb{background:rgba(59,130,246,.2);color:var(--blue)}.bg{background:var(--green2);color:var(--green)}
+.diag{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:8px;overflow:hidden;transition:.2s}
+.diag:hover{border-color:var(--dim)}
+.diag-head{padding:12px 16px;display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.diag-icon{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:13px;flex-shrink:0;margin-top:1px}
+.diag-icon.r{background:var(--red2);color:var(--red)}
+.diag-icon.y{background:var(--yellow2);color:var(--yellow)}
+.diag-icon.b{background:rgba(59,130,246,.2);color:var(--blue)}
+.diag-body{flex:1;min-width:0}
+.diag-rule{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;margin-bottom:2px}
+.diag-msg{font-size:13px;color:var(--muted);line-height:1.5}
+.diag-detail{padding:0 16px 14px 54px;display:none;font-size:12px;color:var(--dim);line-height:1.6}
+.diag.open .diag-detail{display:block}
+.arrow{color:var(--dim);font-size:11px;transition:transform .2s;margin-top:4px}
+.diag.open .arrow{transform:rotate(90deg)}
+.var-table{width:100%;border-collapse:collapse;font-size:13px}
+.var-table th{text-align:left;padding:8px 12px;border-bottom:2px solid var(--border);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+.var-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--muted)}
+.var-table tr:hover td{background:rgba(255,255,255,.02)}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.status-dot.ok{background:var(--green)}.status-dot.missing{background:var(--red)}.status-dot.invalid{background:var(--yellow)}.status-dot.undeclared{background:var(--blue)}
+.contract-editor{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);overflow:hidden}
+.contract-editor textarea{width:100%;min-height:300px;background:transparent;border:none;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;padding:16px;resize:vertical;outline:none}
+.contract-bar{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--card2)}
+.contract-bar span{font-size:12px;color:var(--dim);font-family:'JetBrains Mono',monospace}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:12px 20px;font-size:13px;z-index:100;animation:slideUp .3s ease;display:none}
+.toast.show{display:block}
+.toast.success{border-color:var(--green2);color:var(--green)}
+.toast.error{border-color:var(--red2);color:var(--red)}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;color:var(--dim);font-size:11px;font-family:'JetBrains Mono',monospace}
+.empty{text-align:center;padding:48px 0;color:var(--dim);font-size:14px}
+.empty .big{font-size:40px;margin-bottom:8px}
+.tab-bar{display:flex;gap:2px;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{padding:8px 16px;font-size:13px;font-weight:600;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:.15s;margin-bottom:-1px}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+@media(max-width:768px){.stats{grid-template-columns:repeat(2,1fr)}.header{flex-direction:column;align-items:flex-start;gap:12px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="loading"><div class="spinner"></div>Connecting to server...</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const API = '';
+let state = { project: null, checkResult: null, variables: null, contract: null, tab: 'overview' };
+
+async function api(path, opts) {
+  const res = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  return res.json();
+}
+
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.className = 'toast', 3000);
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+async function loadProject(root) {
+  const app = document.getElementById('app');
+  app.innerHTML = '<div class="loading"><div class="spinner"></div>Loading project...</div>';
+  try {
+    if (root) await api('/api/project', { method: 'POST', body: JSON.stringify({ root }) });
+    state.project = await api('/api/project');
+    state.checkResult = null;
+    state.variables = null;
+    render();
+  } catch (e) {
+    app.innerHTML = '<div class="empty"><div class="big">!</div><p>Could not connect to server. Run <code>npx envdoctor serve</code> first.</p></div>';
+  }
+}
+
+async function runCheck() {
+  const app = document.getElementById('app');
+  app.innerHTML = '<div class="loading"><div class="spinner"></div>Running environment check...</div>';
+  try {
+    state.checkResult = await api('/api/check', { method: 'POST', body: JSON.stringify({}) });
+    state.tab = 'results';
+    render();
+    toast('Check complete', 'success');
+  } catch (e) { toast('Check failed: ' + e.message, 'error'); render(); }
+}
+
+async function runInit() {
+  const app = document.getElementById('app');
+  app.innerHTML = '<div class="loading"><div class="spinner"></div>Generating contract...</div>';
+  try {
+    const res = await api('/api/init', { method: 'POST', body: JSON.stringify({}) });
+    toast('Contract generated: ' + res.summary.total + ' variables', 'success');
+    state.project = await api('/api/project');
+    state.contract = await api('/api/contract');
+    state.tab = 'contract';
+    render();
+  } catch (e) { toast('Init failed: ' + e.message, 'error'); render(); }
+}
+
+async function loadVariables() {
+  try {
+    state.variables = await api('/api/variables');
+    state.tab = 'variables';
+    render();
+  } catch (e) { toast('Failed to load variables', 'error'); }
+}
+
+async function loadContract() {
+  try {
+    state.contract = await api('/api/contract');
+    state.tab = 'contract';
+    render();
+  } catch (e) { toast('Failed to load contract', 'error'); }
+}
+
+async function saveContract() {
+  const ta = document.getElementById('contract-editor');
+  if (!ta) return;
+  try {
+    await api('/api/contract', { method: 'PUT', body: JSON.stringify({ content: ta.value }) });
+    toast('Contract saved', 'success');
+  } catch (e) { toast('Save failed: ' + e.message, 'error'); }
+}
+
+async function explainRule(rule) {
+  try {
+    const res = await api('/api/explain', { method: 'POST', body: JSON.stringify({ rule }) });
+    state.explainResult = res;
+    state.tab = 'explain';
+    render();
+  } catch (e) { toast('Explain failed', 'error'); }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  const p = state.project;
+  if (!p) { app.innerHTML = '<div class="empty"><div class="big">E</div><p>Set a project path above to get started.</p></div>'; return; }
+
+  const cr = state.checkResult;
+  const vs = state.variables;
+  const ct = state.contract;
+
+  let h = '';
+
+  // header
+  h += '<div class="header"><div class="header-left"><div class="logo">E</div><h1>Env<b>Doctor</b></h1></div>';
+  h += '<div style="display:flex;gap:8px"><a href="/docs" class="btn" target="_blank">Docs</a></div></div>';
+
+  // project bar
+  h += '<div class="project-bar"><input id="project-path" value="' + esc(p.root) + '" placeholder="Enter project path..."><button class="btn primary" onclick="loadProject(document.getElementById(\'project-path\').value)">Load</button></div>';
+
+  // project info
+  h += '<div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">';
+  h += '<span class="badge bg">' + esc(p.project.language) + '</span>';
+  if (p.project.framework) h += '<span class="badge bb">' + esc(p.project.framework) + '</span>';
+  h += '<span class="badge" style="background:rgba(255,255,255,.06);color:var(--dim)">' + p.discoveredCount + ' variables found</span>';
+  h += '<span class="badge ' + (p.hasContract ? 'bg' : 'by') + '">' + (p.hasContract ? 'contract exists' : 'no contract') + '</span>';
+  h += '</div>';
+
+  // actions
+  h += '<div class="actions">';
+  h += '<button class="btn primary" onclick="runCheck()">Run Check</button>';
+  h += '<button class="btn" onclick="runInit()">' + (p.hasContract ? 'Regenerate Contract' : 'Generate Contract') + '</button>';
+  h += '<button class="btn" onclick="loadVariables()">Variables</button>';
+  h += '<button class="btn" onclick="loadContract()">Contract</button>';
+  h += '</div>';
+
+  // tabs
+  h += '<div class="tab-bar">';
+  ['overview','results','variables','contract','explain'].forEach(t => {
+    const label = t.charAt(0).toUpperCase() + t.slice(1);
+    h += '<div class="tab' + (state.tab === t ? ' active' : '') + '" onclick="state.tab=\'' + t + '\';render()">' + label + '</div>';
+  });
+  h += '</div>';
+
+  // tab content
+  if (state.tab === 'overview') {
+    h += renderOverview(p);
+  } else if (state.tab === 'results' && cr) {
+    h += renderResults(cr);
+  } else if (state.tab === 'variables' && vs) {
+    h += renderVariables(vs);
+  } else if (state.tab === 'contract' && ct) {
+    h += renderContract(ct);
+  } else if (state.tab === 'explain' && state.explainResult) {
+    h += renderExplain(state.explainResult);
+  } else {
+    h += '<div class="empty"><div class="big">?</div><p>No data yet. Run a check or load variables.</p></div>';
+  }
+
+  h += '<div class="footer"><span>envdoctor v0.1.0</span><span>local-first</span></div>';
+  app.innerHTML = h;
+}
+
+function renderOverview(p) {
+  let h = '';
+  if (!p.contract) {
+    h += '<div class="banner wrn"><div class="bicon">!</div><div class="btext"><h2>No contract found</h2><p>Generate one with "Generate Contract" to start validating.</p></div></div>';
+  }
+  h += '<div class="sec"><div class="sh">Discovered Variables</div>';
+  if (p.discovered.length === 0) {
+    h += '<div class="empty">No variables found in source code.</div>';
+  } else {
+    h += '<table class="var-table"><tr><th>Variable</th><th>Status</th><th>Source</th></tr>';
+    for (const d of p.discovered) {
+      const statusCls = d.inContract ? 'ok' : d.inEnv ? 'invalid' : 'missing';
+      const statusText = d.inContract ? 'in contract' : d.inEnv ? 'in env only' : 'not in env';
+      const src = d.locations[0] ? d.locations[0].file.split(/[/\\]/).pop() + ':' + d.locations[0].line : '';
+      h += '<tr><td style="font-family:JetBrains Mono,monospace;font-size:12px">' + esc(d.name) + '</td>';
+      h += '<td><span class="status-dot ' + statusCls + '"></span>' + statusText + '</td>';
+      h += '<td style="color:var(--dim);font-size:12px">' + esc(src) + '</td></tr>';
+    }
+    h += '</table>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderResults(cr) {
+  let h = '';
+  const cls = cr.blockers > 0 ? 'err' : cr.warnings > 0 ? 'wrn' : 'ok';
+  const icon = cr.blockers > 0 ? '&#x2716;' : cr.warnings > 0 ? '&#x26A0;' : '&#x2714;';
+  const title = cr.blockers > 0 ? 'Blockers found' : cr.warnings > 0 ? 'Warnings found' : 'All checks passed';
+  const sub = cr.blockers > 0 ? cr.blockers + ' blocker(s), ' + cr.warnings + ' warning(s)' : cr.warnings > 0 ? cr.warnings + ' warning(s)' : 'Your environment looks good.';
+  h += '<div class="banner ' + cls + '"><div class="bicon">' + icon + '</div><div class="btext"><h2>' + title + '</h2><p>' + sub + '</p></div></div>';
+
+  h += '<div class="stats">';
+  h += '<div class="sc"><div class="sv">' + cr.summary.total + '</div><div class="sl">Total</div></div>';
+  h += '<div class="sc"><div class="sv g">' + cr.summary.ok + '</div><div class="sl">OK</div></div>';
+  h += '<div class="sc"><div class="sv r">' + cr.summary.missing + '</div><div class="sl">Missing</div></div>';
+  h += '<div class="sc"><div class="sv y">' + cr.summary.invalid + '</div><div class="sl">Invalid</div></div>';
+  h += '</div>';
+
+  const groups = { blocker: { label: 'Blockers', cls: 'r', icon: '&#x2716;' }, warning: { label: 'Warnings', cls: 'y', icon: '&#x26A0;' }, info: { label: 'Info', cls: 'b', icon: '&#x2139;' } };
+  for (const sev of ['blocker', 'warning', 'info']) {
+    const items = cr.diagnostics.filter(d => d.severity === sev);
+    if (!items.length) continue;
+    const g = groups[sev];
+    h += '<div class="sec"><div class="sh">' + g.label + ' <span class="badge ' + g.cls + '">' + items.length + '</span></div>';
+    for (const d of items) {
+      h += '<div class="diag" onclick="this.classList.toggle(\'open\')"><div class="diag-head"><div class="diag-icon ' + g.cls + '">' + g.icon + '</div><div class="diag-body"><div class="diag-rule">' + esc(d.rule) + (d.variable ? ' <span style="color:var(--dim);font-size:11px">/ ' + esc(d.variable) + '</span>' : '') + '</div><div class="diag-msg">' + esc(d.message) + '</div></div><div class="arrow">&#x25B6;</div></div>';
+      h += '<div class="diag-detail">';
+      if (d.fix) h += '<div style="color:var(--green);margin-bottom:4px">&#x2192; ' + esc(d.fix) + '</div>';
+      if (d.location) h += '<div>at ' + esc(d.location.file) + ':' + d.location.line + '</div>';
+      if (d.details) h += '<div>' + esc(d.details) + '</div>';
+      h += '<div style="margin-top:6px"><a href="#" onclick="event.stopPropagation();explainRule(\'' + esc(d.rule) + '\')" style="color:var(--cyan);font-size:11px">Explain this rule &#x2192;</a></div>';
+      h += '</div></div>';
+    }
+    h += '</div>';
+  }
+  if (!cr.diagnostics.length) h += '<div class="empty"><div class="big">&#x2714;</div><p>No diagnostics. Clean environment.</p></div>';
+  return h;
+}
+
+function renderVariables(vs) {
+  let h = '<div class="sec"><div class="sh">All Variables <span class="badge bg">' + vs.variables.length + '</span></div>';
+  h += '<table class="var-table"><tr><th>Variable</th><th>Type</th><th>Required</th><th>Secret</th><th>Contract</th><th>Env</th><th>Example</th></tr>';
+  for (const v of vs.variables) {
+    h += '<tr>';
+    h += '<td style="font-family:JetBrains Mono,monospace;font-size:12px">' + esc(v.name) + '</td>';
+    h += '<td>' + esc(v.type) + '</td>';
+    h += '<td>' + (v.required ? '<span style="color:var(--green)">yes</span>' : '<span style="color:var(--dim)">no</span>') + '</td>';
+    h += '<td>' + (v.secret ? '<span style="color:var(--yellow)">yes</span>' : '<span style="color:var(--dim)">no</span>') + '</td>';
+    h += '<td>' + (v.contract ? '<span class="status-dot ok"></span>' : '<span class="status-dot missing"></span>') + '</td>';
+    h += '<td>' + (v.hasEnvValue ? '<span class="status-dot ok"></span>' : '<span class="status-dot missing"></span>') + '</td>';
+    h += '<td>' + (v.hasExampleValue ? '<span class="status-dot ok"></span>' : '<span class="status-dot missing"></span>') + '</td>';
+    h += '</tr>';
+  }
+  h += '</table></div>';
+  return h;
+}
+
+function renderContract(ct) {
+  let h = '';
+  if (!ct.exists) {
+    h += '<div class="empty"><div class="big">!</div><p>No contract file found. Generate one first.</p></div>';
+    return h;
+  }
+  h += '<div class="contract-editor">';
+  h += '<div class="contract-bar"><span>' + esc(ct.file) + '</span><div style="display:flex;gap:6px"><button class="btn" onclick="state.tab=\'overview\';render()">Cancel</button><button class="btn primary" onclick="saveContract()">Save</button></div></div>';
+  h += '<textarea id="contract-editor">' + esc(ct.content) + '</textarea>';
+  h += '</div>';
+  return h;
+}
+
+function renderExplain(res) {
+  let h = '';
+  if (!res.found) {
+    h += '<div class="empty"><div class="big">?</div><p>Rule ' + esc(res.rule) + ' not found in current diagnostics.</p>';
+    if (res.availableRules && res.availableRules.length) {
+      h += '<p style="margin-top:12px">Available rules: ' + res.availableRules.map(r => '<code>' + esc(r) + '</code>').join(', ') + '</p>';
+    }
+    h += '</div>';
+    return h;
+  }
+  for (const d of res.diagnostics) {
+    const cls = d.severity === 'blocker' ? 'r' : d.severity === 'warning' ? 'y' : 'b';
+    const icon = d.severity === 'blocker' ? '&#x2716;' : d.severity === 'warning' ? '&#x26A0;' : '&#x2139;';
+    h += '<div class="diag open"><div class="diag-head"><div class="diag-icon ' + cls + '">' + icon + '</div><div class="diag-body"><div class="diag-rule">' + esc(d.rule) + ' <span style="color:var(--dim);font-size:11px">' + esc(d.severity) + '</span></div><div class="diag-msg">' + esc(d.message) + '</div></div></div>';
+    h += '<div class="diag-detail" style="display:block">';
+    if (d.variable) h += '<div><strong>Variable:</strong> ' + esc(d.variable) + '</div>';
+    if (d.usedIn && d.usedIn.length) h += '<div><strong>Used in:</strong> ' + d.usedIn.map(l => esc(l.file) + ':' + l.line).join(', ') + '</div>';
+    if (d.currentValue) h += '<div><strong>Current value:</strong> ' + esc(d.currentValue) + '</div>';
+    if (d.exampleValue) h += '<div><strong>Example value:</strong> ' + esc(d.exampleValue) + '</div>';
+    if (d.contractDef) {
+      h += '<div style="margin-top:8px"><strong>Contract definition:</strong></div>';
+      h += '<div style="font-family:JetBrains Mono,monospace;font-size:12px;color:var(--dim)">';
+      h += 'type: ' + esc(d.contractDef.type) + '<br>';
+      h += 'required: ' + d.contractDef.required + '<br>';
+      if (d.contractDef.secret) h += 'secret: true<br>';
+      if (d.contractDef.default !== undefined) h += 'default: ' + esc(String(d.contractDef.default)) + '<br>';
+      if (d.contractDef.min !== undefined) h += 'min: ' + d.contractDef.min + '<br>';
+      if (d.contractDef.max !== undefined) h += 'max: ' + d.contractDef.max + '<br>';
+      if (d.contractDef.values) h += 'values: [' + d.contractDef.values.join(', ') + ']<br>';
+      h += '</div>';
+    }
+    if (d.fix) h += '<div style="margin-top:10px;color:var(--green)"><strong>Fix:</strong> ' + esc(d.fix) + '</div>';
+    h += '</div></div>';
+  }
+  return h;
+}
+
+// init
+loadProject();
+</script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnvDoctor - Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#09090b;--card:#18181b;--border:#27272a;--text:#fafafa;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;--green2:#166534;--red:#ef4444;--red2:#991b1b;--yellow:#eab308;--yellow2:#854d0e;--blue:#3b82f6;--r:12px;--rs:8px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.7}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:var(--card);border-right:1px solid var(--border);padding:24px 0;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:10}
+.sidebar-logo{padding:0 24px 24px;border-bottom:1px solid var(--border);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.sidebar-logo .icon{width:32px;height:32px;background:linear-gradient(135deg,var(--green),#16a34a);border-radius:8px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+.sidebar-logo h2{font-size:16px;font-weight:800}
+.sidebar-logo h2 b{color:var(--green)}
+.nav-group{margin-bottom:8px}
+.nav-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:8px 24px 4px}
+.nav-link{display:block;padding:6px 24px 6px 32px;font-size:13px;color:var(--muted);text-decoration:none;transition:.15s;border-left:2px solid transparent}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-link.active{color:var(--green);border-left-color:var(--green);background:rgba(34,197,94,.05)}
+.main{margin-left:260px;flex:1;padding:48px 64px;max-width:900px}
+.hero{margin-bottom:56px}
+.hero h1{font-size:36px;font-weight:800;letter-spacing:-.03em;margin-bottom:8px}
+.hero h1 span{color:var(--green)}
+.hero p{font-size:16px;color:var(--muted);max-width:600px}
+h2{font-size:22px;font-weight:800;margin:48px 0 16px;letter-spacing:-.02em;padding-top:16px;border-top:1px solid var(--border)}
+h3{font-size:17px;font-weight:700;margin:28px 0 10px}
+p{margin-bottom:14px;color:var(--muted);font-size:15px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:'JetBrains Mono',monospace;font-size:13px;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px;color:#06b6d4}
+pre{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:16px 20px;margin:14px 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;color:var(--muted)}
+pre code{background:none;padding:0;color:inherit}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.br{background:rgba(239,68,68,.12);color:var(--red)}
+.by{background:rgba(234,179,8,.12);color:var(--yellow)}
+.bb{background:rgba(59,130,246,.12);color:var(--blue)}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14px}
+th{text-align:left;padding:10px 14px;border-bottom:2px solid var(--border);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--muted)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.tip{background:rgba(34,197,94,.06);border:1px solid var(--green2);border-radius:var(--rs);padding:14px 18px;margin:14px 0;font-size:14px}
+.tip::before{content:'TIP';font-size:10px;font-weight:700;color:var(--green);letter-spacing:.06em;margin-right:8px}
+.warn{background:rgba(234,179,8,.06);border:1px solid var(--yellow2);border-radius:var(--rs);padding:14px 18px;margin:14px 0;font-size:14px}
+.warn::before{content:'NOTE';font-size:10px;font-weight:700;color:var(--yellow);letter-spacing:.06em;margin-right:8px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0 20px}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rs);padding:18px;transition:.2s}
+.feature-card:hover{border-color:var(--dim)}
+.feature-card .icon{font-size:24px;margin-bottom:8px}
+.feature-card h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.feature-card p{font-size:13px;color:var(--dim);margin:0}
+.footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--border);color:var(--dim);font-size:12px;display:flex;justify-content:space-between}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0;padding:24px}.feature-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<div class="sidebar-logo"><div class="icon">E</div><h2>Env<b>Doctor</b></h2></div>
+<div class="nav-group">
+<div class="nav-label">Getting Started</div>
+<a href="#overview" class="nav-link active">Overview</a>
+<a href="#quickstart" class="nav-link">Quick Start</a>
+<a href="#installation" class="nav-link">Installation</a>
+</div>
+<div class="nav-group">
+<div class="nav-label">Commands</div>
+<a href="#cmd-init" class="nav-link">init</a>
+<a href="#cmd-check" class="nav-link">check</a>
+<a href="#cmd-explain" class="nav-link">explain</a>
+<a href="#cmd-web" class="nav-link">web</a>
+<a href="#cmd-docs" class="nav-link">docs</a>
+</div>
+<div class="nav-group">
+<div class="nav-label">Concepts</div>
+<a href="#contract" class="nav-link">Environment Contract</a>
+<a href="#rules" class="nav-link">Rules &amp; Diagnostics</a>
+<a href="#severity" class="nav-link">Severity &amp; Policy</a>
+<a href="#redaction" class="nav-link">Secret Redaction</a>
+</div>
+<div class="nav-group">
+<div class="nav-label">Guides</div>
+<a href="#ci" class="nav-link">CI Integration</a>
+<a href="#monorepo" class="nav-link">Monorepo Support</a>
+<a href="#troubleshooting" class="nav-link">Troubleshooting</a>
+</div>
+</nav>
+
+<main class="main">
+<div class="hero">
+<h1>Env<span>Doctor</span> Documentation</h1>
+<p>Type-check your environment before your users do. Every feature explained with examples.</p>
+</div>
+
+<section id="overview">
+<h2>Overview</h2>
+<p>EnvDoctor is a local-first developer utility that verifies whether your application's configuration is complete, valid, safe, and consistent before it reaches runtime.</p>
+<div class="feature-grid">
+<div class="feature-card"><div class="icon">&#x1F50D;</div><h4>Discover</h4><p>Finds env vars your code actually reads, not just what's in .env files.</p></div>
+<div class="feature-card"><div class="icon">&#x2705;</div><h4>Validate</h4><p>Checks types, ranges, formats, requiredness, and allowed values.</p></div>
+<div class="feature-card"><div class="icon">&#x1F504;</div><h4>Compare</h4><p>Detects drift between .env, .env.example, source code, and contracts.</p></div>
+<div class="feature-card"><div class="icon">&#x1F4A1;</div><h4>Explain</h4><p>Every finding includes file location, cause, and a suggested fix.</p></div>
+</div>
+</section>
+
+<section id="quickstart">
+<h2>Quick Start</h2>
+<p>Three commands to go from zero to confidence:</p>
+<pre><code># Step 1: Generate a contract from your codebase
+npx envdoctor init
+
+# Step 2: Validate your current environment
+npx envdoctor check
+
+# Step 3: Open the web dashboard
+npx envdoctor web</code></pre>
+<div class="tip">The init command scans your source code, discovers which env vars you use, and writes an envdoctor.yml contract. Review it, commit it, and your team shares the same source of truth.</div>
+</section>
+
+<section id="installation">
+<h2>Installation</h2>
+<h3>Run without installing</h3>
+<pre><code>npx envdoctor check</code></pre>
+<h3>Install globally</h3>
+<pre><code>npm install -g envdoctor</code></pre>
+<h3>Install as a dev dependency</h3>
+<pre><code>npm install -D envdoctor</code></pre>
+<p>Then add scripts to your package.json:</p>
+<pre><code>{
+  "scripts": {
+    "env:check": "envdoctor check",
+    "env:init": "envdoctor init",
+    "env:web": "envdoctor web"
+  }
+}</code></pre>
+</section>
+
+<section id="cmd-init">
+<h2>envdoctor init</h2>
+<p>Scans your codebase and generates an envdoctor.yml environment contract.</p>
+<h3>Usage</h3>
+<pre><code>npx envdoctor init [root]</code></pre>
+<h3>What it does</h3>
+<table>
+<tr><th>Step</th><th>Description</th></tr>
+<tr><td>1. Project detection</td><td>Finds your package.json, detects framework (Next.js, Express, etc.)</td></tr>
+<tr><td>2. Source scanning</td><td>Reads all .ts, .tsx, .js, .jsx files for process.env.X and import.meta.env.X</td></tr>
+<tr><td>3. Type inference</td><td>Infers types from .env.example values (integer, boolean, URL, etc.)</td></tr>
+<tr><td>4. Secret detection</td><td>Flags variables with names like *_SECRET, *_KEY, *_TOKEN</td></tr>
+<tr><td>5. Contract generation</td><td>Writes envdoctor.yml with all discovered variables</td></tr>
+</table>
+<h3>Example output</h3>
+<pre><code>Discovered 5 environment variables from source code.
+
+5 high-confidence variables:
+  + PORT (required)
+  + DATABASE_URL (required)
+  + API_KEY (required, secret)
+  + ENABLE_CACHE (required)
+  + NODE_ENV (required)
+
+Contract written to ./envdoctor.yml</code></pre>
+<div class="tip">The contract is a starting point. Edit envdoctor.yml to add constraints like min/max values, enum options, or URL scheme restrictions.</div>
+</section>
+
+<section id="cmd-check">
+<h2>envdoctor check</h2>
+<p>Validates the current environment against the contract and produces a diagnostic report.</p>
+<h3>Usage</h3>
+<pre><code>npx envdoctor check [root] [options]</code></pre>
+<h3>Options</h3>
+<table>
+<tr><th>Flag</th><th>Description</th></tr>
+<tr><td><code>--ci</code></td><td>CI mode: compact output, stable exit codes</td></tr>
+<tr><td><code>--format json</code></td><td>Machine-readable JSON output</td></tr>
+<tr><td><code>--format compact</code></td><td>Single-line summary format</td></tr>
+<tr><td><code>--no-color</code></td><td>Disable colored output</td></tr>
+</table>
+<h3>What it checks</h3>
+<table>
+<tr><th>Rule</th><th>What it catches</th><th>Default</th></tr>
+<tr><td><span class="badge br">ENV001</span></td><td>Required variable is missing</td><td>Blocker</td></tr>
+<tr><td><span class="badge by">ENV002</span></td><td>Variable declared but never used in code</td><td>Warning</td></tr>
+<tr><td><span class="badge br">ENV003</span></td><td>Value does not match declared type</td><td>Blocker</td></tr>
+<tr><td><span class="badge br">ENV004</span></td><td>Value outside permitted range</td><td>Blocker</td></tr>
+<tr><td><span class="badge by">ENV005</span></td><td>Used in code but not in contract</td><td>Warning</td></tr>
+<tr><td><span class="badge by">ENV006</span></td><td>.env.example is incomplete</td><td>Warning</td></tr>
+<tr><td><span class="badge by">ENV007</span></td><td>Possible misspelling detected</td><td>Warning</td></tr>
+<tr><td><span class="badge br">ENV008</span></td><td>Required variable has empty value</td><td>Blocker</td></tr>
+<tr><td><span class="badge br">ENV009</span></td><td>Public variable contains secret</td><td>Blocker</td></tr>
+<tr><td><span class="badge by">CFG001</span></td><td>Inconsistent values across files</td><td>Warning</td></tr>
+</table>
+<h3>Exit codes</h3>
+<table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>0</code></td><td>All checks passed</td></tr>
+<tr><td><code>1</code></td><td>Blockers found (or warnings if configured)</td></tr>
+</table>
+</section>
+
+<section id="cmd-explain">
+<h2>envdoctor explain</h2>
+<p>Shows a detailed explanation of a specific diagnostic rule.</p>
+<h3>Usage</h3>
+<pre><code>npx envdoctor explain ENV003</code></pre>
+<h3>Example output</h3>
+<pre><code>  &#x2716;  ENV003  BLOCKER
+
+  PORT: expected integer, got "no********er"
+
+  Variable
+    PORT
+
+  Location
+    src/server.ts:5
+
+  How to fix
+    ensure PORT is a valid integer</code></pre>
+</section>
+
+<section id="cmd-web">
+<h2>envdoctor web</h2>
+<p>Launches a local web dashboard showing the latest check results.</p>
+<h3>Usage</h3>
+<pre><code>npx envdoctor web [root] [-p port]</code></pre>
+<h3>Options</h3>
+<table>
+<tr><th>Flag</th><th>Description</th><th>Default</th></tr>
+<tr><td><code>-p, --port</code></td><td>Port to serve on</td><td>3777</td></tr>
+</table>
+<h3>Dashboard features</h3>
+<div class="feature-grid">
+<div class="feature-card"><div class="icon">&#x1F4CA;</div><h4>Stat Cards</h4><p>Total, blockers, warnings, info at a glance.</p></div>
+<div class="feature-card"><div class="icon">&#x1F6A8;</div><h4>Status Banner</h4><p>Green/yellow/red banner with summary.</p></div>
+<div class="feature-card"><div class="icon">&#x1F50D;</div><h4>Expandable Cards</h4><p>Click any diagnostic to see the fix.</p></div>
+<div class="feature-card"><div class="icon">&#x2728;</div><h4>Animated</h4><p>Staggered fade-in animations on load.</p></div>
+</div>
+</section>
+
+<section id="cmd-docs">
+<h2>envdoctor docs</h2>
+<p>Opens this documentation in your browser.</p>
+<pre><code>npx envdoctor docs</code></pre>
+</section>
+
+<section id="contract">
+<h2>Environment Contract</h2>
+<p>The contract (envdoctor.yml) is the single source of truth for your application's configuration requirements.</p>
+<h3>Full example</h3>
+<pre><code>version: 1
+service: web
+variables:
+  DATABASE_URL:
+    type: url
+    required: true
+    secret: true
+    schemes: [postgres, postgresql]
+
+  PORT:
+    type: integer
+    required: false
+    default: 3000
+    min: 1
+    max: 65535
+
+  NODE_ENV:
+    type: enum
+    required: true
+    values: [development, test, staging, production]
+
+  ENABLE_CACHE:
+    type: boolean
+    required: false
+    default: false
+
+  API_KEY:
+    type: string
+    required: true
+    secret: true
+    minLength: 20</code></pre>
+<h3>Supported types</h3>
+<table>
+<tr><th>Type</th><th>Validates</th><th>Example</th></tr>
+<tr><td><code>string</code></td><td>Any text</td><td>hello</td></tr>
+<tr><td><code>integer</code></td><td>Whole numbers</td><td>3000</td></tr>
+<tr><td><code>number</code></td><td>Decimals allowed</td><td>3.14</td></tr>
+<tr><td><code>boolean</code></td><td>true/false/yes/no/1/0</td><td>true</td></tr>
+<tr><td><code>url</code></td><td>Valid URL format</td><td>https://example.com</td></tr>
+<tr><td><code>json</code></td><td>Valid JSON</td><td>{"key":"val"}</td></tr>
+<tr><td><code>enum</code></td><td>One of allowed values</td><td>development</td></tr>
+<tr><td><code>port</code></td><td>1-65535</td><td>3000</td></tr>
+</table>
+<h3>Variable options</h3>
+<table>
+<tr><th>Option</th><th>Type</th><th>Description</th></tr>
+<tr><td><code>type</code></td><td>string</td><td>Data type (see above)</td></tr>
+<tr><td><code>required</code></td><td>boolean</td><td>Whether the variable must be set</td></tr>
+<tr><td><code>secret</code></td><td>boolean</td><td>Mark as sensitive (redacted in output)</td></tr>
+<tr><td><code>public</code></td><td>boolean</td><td>Mark as client-facing (warns if secret-like)</td></tr>
+<tr><td><code>default</code></td><td>any</td><td>Default value if not set</td></tr>
+<tr><td><code>values</code></td><td>string[]</td><td>Allowed values (for enum type)</td></tr>
+<tr><td><code>schemes</code></td><td>string[]</td><td>Allowed URL schemes (for url type)</td></tr>
+<tr><td><code>min</code></td><td>number</td><td>Minimum value</td></tr>
+<tr><td><code>max</code></td><td>number</td><td>Maximum value</td></tr>
+<tr><td><code>pattern</code></td><td>string</td><td>Regex pattern to match</td></tr>
+<tr><td><code>minLength</code></td><td>number</td><td>Minimum string length</td></tr>
+</table>
+</section>
+
+<section id="rules">
+<h2>Rules and Diagnostics</h2>
+<p>Every diagnostic has a stable ID, severity, message, and fix suggestion.</p>
+<table>
+<tr><th>Rule</th><th>Category</th><th>Description</th></tr>
+<tr><td><code>ENV001</code></td><td>Requiredness</td><td>Required variable is missing from the environment</td></tr>
+<tr><td><code>ENV002</code></td><td>Unused</td><td>Declared in contract but never referenced in source code</td></tr>
+<tr><td><code>ENV003</code></td><td>Type</td><td>Value cannot be parsed as the declared type</td></tr>
+<tr><td><code>ENV004</code></td><td>Range</td><td>Value outside min/max, not in enum, or fails pattern</td></tr>
+<tr><td><code>ENV005</code></td><td>Undeclared</td><td>Used in code but missing from the contract</td></tr>
+<tr><td><code>ENV006</code></td><td>Example</td><td>Variable missing from .env.example</td></tr>
+<tr><td><code>ENV007</code></td><td>Spelling</td><td>Possible misspelling relative to another declaration</td></tr>
+<tr><td><code>ENV008</code></td><td>Empty</td><td>Required variable exists but has empty value</td></tr>
+<tr><td><code>ENV009</code></td><td>Exposure</td><td>Public variable appears to contain a credential</td></tr>
+<tr><td><code>CFG001</code></td><td>Consistency</td><td>Same variable has different values in .env vs .env.example</td></tr>
+</table>
+</section>
+
+<section id="severity">
+<h2>Severity and Policy</h2>
+<p>Every rule has a default severity. You can override severity per-rule in the contract.</p>
+<h3>Severity levels</h3>
+<table>
+<tr><th>Level</th><th>Effect</th></tr>
+<tr><td><span class="badge br">blocker</span></td><td>Fails the check (exit code 1)</td></tr>
+<tr><td><span class="badge by">warning</span></td><td>Reported but does not fail by default</td></tr>
+<tr><td><span class="badge bb">info</span></td><td>Informational only</td></tr>
+</table>
+<h3>Custom policy</h3>
+<pre><code>policy:
+  fail_on: blocker
+  overrides:
+    SEC001: warning
+    ENV002: ignore</code></pre>
+<div class="warn">Setting fail_on: warning means any warning will cause exit code 1 in CI. Use this for strict enforcement.</div>
+</section>
+
+<section id="redaction">
+<h2>Secret Redaction</h2>
+<p>EnvDoctor never prints secret values in full. All output masks sensitive data.</p>
+<h3>Privacy guarantees</h3>
+<div class="feature-grid">
+<div class="feature-card"><div class="icon">&#x1F512;</div><h4>Local-first</h4><p>Nothing leaves your machine during a normal scan.</p></div>
+<div class="feature-card"><div class="icon">&#x1F9F0;</div><h4>No telemetry</h4><p>Telemetry is opt-in only. Off by default.</p></div>
+<div class="feature-card"><div class="icon">&#x1F5C4;</div><h4>No raw cache</h4><p>Cached data uses fingerprints, not values.</p></div>
+<div class="feature-card"><div class="icon">&#x1F6E1;</div><h4>CI safe</h4><p>Secrets are masked in CI logs automatically.</p></div>
+</div>
+</section>
+
+<section id="ci">
+<h2>CI Integration</h2>
+<p>Add EnvDoctor to your CI pipeline with one line.</p>
+<h3>GitHub Actions</h3>
+<pre><code>- name: Check environment contract
+  run: npx envdoctor check --ci
+  env:
+    DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    API_KEY: ${{ secrets.API_KEY }}
+    NODE_ENV: production</code></pre>
+<h3>GitLab CI</h3>
+<pre><code>env-check:
+  script:
+    - npx envdoctor check --ci</code></pre>
+</section>
+
+<section id="monorepo">
+<h2>Monorepo Support</h2>
+<p>For monorepos, create a separate contract per service.</p>
+<pre><code>packages/
+  web/
+    envdoctor.yml
+    src/
+  api/
+    envdoctor.yml
+    src/</code></pre>
+<p>Run checks per service:</p>
+<pre><code>npx envdoctor check packages/web
+npx envdoctor check packages/api</code></pre>
+</section>
+
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<h3>"No variables found"</h3>
+<p>EnvDoctor looks for process.env.X and import.meta.env.X. If you use a custom config loader, you may need to add the contract manually.</h3>
+<h3>"CLI not found"</h3>
+<p>Run npm run build before using the web command from a local install.</p>
+<h3>False positives</h3>
+<p>Use the policy.overrides section in your contract to suppress or downgrade specific rules.</p>
+<pre><code>policy:
+  overrides:
+    ENV002: ignore
+    ENV007: warning</code></pre>
+</section>
+
+<div class="footer">
+<span>EnvDoctor v0.1.0</span>
+<span>Built with care.</span>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.nav-link').forEach(function(link){
+  link.addEventListener('click', function(){
+    document.querySelectorAll('.nav-link').forEach(function(l){l.classList.remove('active')});
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+name = "envdoctor"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "./public"
+
+[[redirects]]
+from = "/app"
+to = "/dashboard.html"
+status = 200
+
+[[redirects]]
+from = "/dashboard"
+to = "/dashboard.html"
+status = 200
